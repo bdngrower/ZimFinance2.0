@@ -40,6 +40,11 @@ O ZimFinance 2.0 nasceu da necessidade de modernizar um controle financeiro que 
 - **Sugestão**: `suggestCategory` usa o nome do lançamento. Ao mudar as regras, a classificação já feita não é alterada.
 - **Cartões**: Cada compra conta na própria categoria, e o valor base fica em Outros.
 
+#### Holerites
+- **Arquivos**: PDFs no bucket privado `holerites`, em `AAAA-MM/recibo-<tipo>-MM-AAAA.pdf`. O agente do WhatsApp envia com a chave de serviço.
+- **Acesso**: Só a conta dona lê o bucket (política em `storage.objects`). A RPC `list_holerites` lista tudo numa chamada.
+- **Tela**: Menu Holerites, agrupado por mês e filtrável por ano, com Ver e Baixar por links assinados de 6 horas (`src/components/HoleritesView.tsx`).
+
 #### B. Confirmação de Pagamento ("PG")
 - **Implementação**: Coluna `is_paid` em `items` e `card_expenses`.
 - **UI**: Botão "PG" com alternância de estado e alteração da cor do texto (verde e riscado quando pago).
