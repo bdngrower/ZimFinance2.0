@@ -31,9 +31,11 @@ import {
   Download,
   Smartphone,
   Landmark,
+  FileText,
 } from 'lucide-react';
 import { supabase } from './lib/supabaseClient';
 import { QuickEntryInput } from './components/QuickEntryInput';
+import { HoleritesView } from './components/HoleritesView';
 import { CardFormValues, CardManagementModal } from './components/CardManagementModal';
 import { AccountingSource, addMonths, Card, getInvoiceMonth, isCardActiveInMonth, moveBaseAmount, splitInstallments } from './lib/cards';
 import { ParsedExpense } from './lib/nlpParser';
@@ -223,7 +225,7 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
-  const [activeView, setActiveView] = useState<'dashboard' | 'lancamentos' | 'settings'>('dashboard');
+  const [activeView, setActiveView] = useState<'dashboard' | 'lancamentos' | 'holerites' | 'settings'>('dashboard');
   const [isCardModalOpen, setCardModalOpen] = useState(false);
   const [cards, setCards] = useState<Card[]>([]);
   const [saveFailed, setSaveFailed] = useState(false);
@@ -2101,6 +2103,17 @@ export default function App() {
 
           <button
             onClick={() => {
+              setActiveView('holerites');
+              setSidebarOpen(false);
+            }}
+            className={`w-full flex items-center px-4 py-3.5 rounded-2xl font-bold transition-all ${activeView === 'holerites' ? 'bg-primary text-ink shadow-sm' : 'text-ink/70 hover:bg-soft'}`}
+          >
+            <FileText className="w-5 h-5 mr-3" />
+            Holerites
+          </button>
+
+          <button
+            onClick={() => {
               setActiveView('settings');
               setSidebarOpen(false);
               loadAdminUsers();
@@ -2134,15 +2147,17 @@ export default function App() {
                 ? `Olá, ${userProfile?.display_name || session.user.email?.split('@')[0]}`
                 : activeView === 'lancamentos'
                 ? 'Lançamentos'
+                : activeView === 'holerites'
+                ? 'Holerites'
                 : 'Configurações'}
             </h2>
             <p className="hidden sm:block text-xs text-ink/70">
-              {activeView === 'settings' ? 'Sua conta e preferências' : `${MONTH_NAMES[currentMonthIndex]} de ${currentYear}`}
+              {activeView === 'settings' ? 'Sua conta e preferências' : activeView === 'holerites' ? 'Seus recibos de pagamento' : `${MONTH_NAMES[currentMonthIndex]} de ${currentYear}`}
             </p>
           </div>
 
           <div className="flex items-center gap-2">
-            <div className={`${activeView === 'settings' ? 'hidden' : 'flex'} items-center gap-0.5 bg-mint px-1 py-1 rounded-full relative shadow-sm`}>
+            <div className={`${activeView === 'settings' || activeView === 'holerites' ? 'hidden' : 'flex'} items-center gap-0.5 bg-mint px-1 py-1 rounded-full relative shadow-sm`}>
               <button
                 onClick={() => {
                   if (currentMonthIndex === 0) {
@@ -2271,7 +2286,7 @@ export default function App() {
           </div>
         </header>
 
-        {activeView !== 'settings' && (
+        {activeView !== 'settings' && activeView !== 'holerites' && (
           <section className="shrink-0 w-full max-w-[1600px] mx-auto px-5 lg:px-8 pt-3 pb-7 text-ink">
             <div className="flex gap-4 lg:gap-8 mb-4">
               <div className="min-w-0">
@@ -2326,7 +2341,7 @@ export default function App() {
 
         <div className="flex-[1_0_auto] bg-mint rounded-t-[2.5rem] lg:rounded-t-[3rem] relative z-10">
 
-        {activeView !== 'settings' && (
+        {activeView !== 'settings' && activeView !== 'holerites' && (
           <div className="p-4 lg:p-8 pb-24 lg:pb-8">
             {loading ? (
               <div className="flex flex-col items-center justify-center py-24">
@@ -3108,6 +3123,8 @@ export default function App() {
           </div>
         )}
 
+        {activeView === 'holerites' && <HoleritesView />}
+
         {activeView === 'settings' && (
           <div className="p-4 lg:p-8 pb-24 lg:pb-8">
             <div className="max-w-2xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -3556,6 +3573,16 @@ export default function App() {
           >
             <span className={`w-12 h-11 rounded-2xl flex items-center justify-center transition-all ${activeView === 'lancamentos' ? 'bg-primary text-ink' : 'text-ink/70'}`}>
               <Receipt className="w-6 h-6" />
+            </span>
+          </button>
+          <button
+            onClick={() => setActiveView('holerites')}
+            aria-label="Holerites"
+            aria-current={activeView === 'holerites' ? 'page' : undefined}
+            className="flex-1 flex justify-center"
+          >
+            <span className={`w-12 h-11 rounded-2xl flex items-center justify-center transition-all ${activeView === 'holerites' ? 'bg-primary text-ink' : 'text-ink/70'}`}>
+              <FileText className="w-6 h-6" />
             </span>
           </button>
           <button
